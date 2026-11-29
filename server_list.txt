@@ -22,3 +22,4 @@
 49.205.34.68:39849 | Protocol: UDP | Host: vpn428279231 | Country: India | Ping: 9ms
 103.110.238.29:55131 | Protocol: UDP | Host: vpn419710313 | Country: India | Ping: 14ms
 103.61.108.236:1838 | Protocol: UDP | Host: vpn759385152 | Country: India | Ping: -ms
+49.205.227.236:35444 | Protocol: UDP | Host: vpn784764687 | Country: India | Ping: 15ms
