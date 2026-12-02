@@ -29,3 +29,8 @@
 103.10.226.164:9122 | Protocol: UDP | Host: vpn792400377 | Country: India | Ping: 2ms
 103.189.214.233:6208 | Protocol: UDP | Host: vpn767741572 | Country: India | Ping: 17ms
 103.10.226.92:48177 | Protocol: UDP | Host: vpn708547308 | Country: India | Ping: 2ms
+183.82.144.243:1221 | Protocol: TCP | Host: vpn782053489 | Country: India | Ping: 14ms
+183.82.144.243:1284 | Protocol: UDP | Host: vpn782053489 | Country: India | Ping: 14ms
+183.82.144.243:1643 | Protocol: TCP | Host: vpn393724795 | Country: India | Ping: 14ms
+183.82.144.243:1386 | Protocol: UDP | Host: vpn393724795 | Country: India | Ping: 14ms
+124.123.81.131:38368 | Protocol: UDP | Host: vpn616293469 | Country: India | Ping: 1ms
