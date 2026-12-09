@@ -55,3 +55,5 @@
 111.92.29.203:62339 | Protocol: UDP | Host: vpn636107010 | Country: India | Ping: 19ms
 115.98.2.145:1221 | Protocol: TCP | Host: vpn782053489 | Country: India | Ping: 14ms
 115.98.2.145:1284 | Protocol: UDP | Host: vpn782053489 | Country: India | Ping: 14ms
+115.98.2.145:1643 | Protocol: TCP | Host: vpn393724795 | Country: India | Ping: 14ms
+115.98.2.145:1386 | Protocol: UDP | Host: vpn393724795 | Country: India | Ping: 14ms
