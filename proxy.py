@@ -10,8 +10,6 @@ import urllib.parse
 import urllib.request
 
 
-SERVER_LIST_FILE = "server_list.txt"
-OVPN_DIR = "ovpn_configs"
 SESSION_ID = "Y10i9B1FgDQ4uXRy6PT1e2XGoLr1aJma"
 
 # ---------------------------------------------------------------------------
@@ -37,48 +35,6 @@ class GitHubAPIError(RuntimeError):
     def __init__(self, status, detail):
         self.status = status
         super().__init__(f"GitHub API error {status}: {detail}")
-
-
-def load_existing_servers(filepath):
-    """server_list.txt se purane servers load karega taaki duplicate add na ho."""
-    existing = set()
-    if os.path.exists(filepath):
-        with open(filepath, "r", encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith("#"):
-                    continue
-                match = re.match(
-                    r"^([\d\.]+):(\d+)\s*\|\s*Protocol:\s*(TCP|UDP)",
-                    line,
-                    re.IGNORECASE,
-                )
-                if match:
-                    ip, port, proto = (
-                        match.group(1),
-                        match.group(2),
-                        match.group(3).upper(),
-                    )
-                    existing.add(f"{ip}:{port}:{proto}")
-    return existing
-
-
-def build_ovpn_config(base_ovpn_text, ip, port, proto):
-    """OpenVPN config ke andar proto (tcp/udp) aur port set karega."""
-    proto_lower = proto.lower()
-    updated = re.sub(
-        r"^proto\s+\S+",
-        f"proto {proto_lower}",
-        base_ovpn_text,
-        flags=re.MULTILINE,
-    )
-    updated = re.sub(
-        r"^remote\s+\S+\s+\d+",
-        f"remote {ip} {port}",
-        updated,
-        flags=re.MULTILINE,
-    )
-    return updated
 
 
 def github_api_request(url, token, method="GET", payload=None):
@@ -125,7 +81,7 @@ def download_fallback_config(token):
 def add_remotes_at_last(ovpn_text, remotes):
     """
     Naye remote lines ko existing remote block ke sabse last me add karta hai.
-    Same ip/port/proto pehle se ho toh skip karta hai.
+    Duplicate check sirf fallback_india.ovpn ke remote lines se hota hai.
     """
     proto_match = re.search(
         r"^[ \t]*proto[ \t]+(tcp|udp)\b",
@@ -249,10 +205,6 @@ def push_remotes_to_fallback(remotes):
 def fetch_and_filter_india(url):
     print(f"Fetching data via cURL from: {url}...")
 
-    os.makedirs(OVPN_DIR, exist_ok=True)
-    if not os.path.exists(SERVER_LIST_FILE):
-        open(SERVER_LIST_FILE, "w", encoding="utf-8").close()
-
     command = [
         "curl",
         "--http2",
@@ -293,7 +245,6 @@ def fetch_and_filter_india(url):
             print("\n⚠️ Found 0 India servers in the current CSV.")
             return
 
-        existing_servers = load_existing_servers(SERVER_LIST_FILE)
         discovered_servers = []
 
         for line in india_lines:
@@ -365,11 +316,6 @@ def fetch_and_filter_india(url):
                     "port": tcp_port,
                     "proto": "TCP",
                     "ping": ping,
-                    "ovpn": (
-                        build_ovpn_config(ovpn_text, ip, tcp_port, "TCP")
-                        if ovpn_text
-                        else ""
-                    ),
                 })
 
             if udp_port:
@@ -380,66 +326,17 @@ def fetch_and_filter_india(url):
                     "port": udp_port,
                     "proto": "UDP",
                     "ping": ping,
-                    "ovpn": (
-                        build_ovpn_config(ovpn_text, ip, udp_port, "UDP")
-                        if ovpn_text
-                        else ""
-                    ),
                 })
 
-        print(f"\n✅ Found {len(discovered_servers)} India server(s) in CSV!\n")
-
-        added_count = 0
-        skipped_count = 0
-
-        with open(SERVER_LIST_FILE, "a", encoding="utf-8") as list_file:
-            for i, srv in enumerate(discovered_servers, 1):
-                key = f"{srv['ip']}:{srv['port']}:{srv['proto']}"
-                ovpn_filename = os.path.join(
-                    OVPN_DIR,
-                    f"india_{srv['ip']}_{srv['proto'].lower()}_{srv['port']}.ovpn",
-                )
-
-                if key in existing_servers:
-                    status_msg = f"⏭️ Duplicate skipped (Already in {SERVER_LIST_FILE})"
-                    skipped_count += 1
-                else:
-                    entry_line = (
-                        f"{srv['ip']}:{srv['port']} | "
-                        f"Protocol: {srv['proto']} | "
-                        f"Host: {srv['hostname']} | "
-                        f"Country: {srv['country']} | "
-                        f"Ping: {srv['ping']}ms\n"
-                    )
-                    list_file.write(entry_line)
-                    existing_servers.add(key)
-                    status_msg = f"➕ Added to {SERVER_LIST_FILE}"
-                    added_count += 1
-
-                    if srv["ovpn"]:
-                        with open(
-                            ovpn_filename, "w", encoding="utf-8"
-                        ) as ovpn_file:
-                            ovpn_file.write(srv["ovpn"])
-
-                print("=" * 50)
-                print(f"Server #{i} : {srv['hostname']}")
-                print(f"Country   : {srv['country']}")
-                print(f"IP Address: {srv['ip']}")
-                print(f"Port      : {srv['port']}")
-                print(f"Protocol  : {srv['proto']}")
-                print(f"Ping      : {srv['ping']} ms")
-                print(f"Status    : {status_msg}")
-
-        print("=" * 50)
-        print(
-            f"\n📄 Summary: {len(discovered_servers)} found | "
-            f"{added_count} new added | "
-            f"{skipped_count} duplicates skipped | "
-            f"{len(existing_servers)} total in '{SERVER_LIST_FILE}'"
-        )
+        print(f"\n✅ Found {len(discovered_servers)} India server endpoint(s):")
+        for srv in discovered_servers:
+            print(
+                f"   {srv['ip']}:{srv['port']} "
+                f"{srv['proto']} | {srv['hostname']} | Ping: {srv['ping']}ms"
+            )
 
         # Jo bhi server endpoint mila hai (TCP ya UDP), wahi fallback me push karo.
+        # Duplicate check fallback_india.ovpn ke andar hi hota hai.
         fallback_remotes = [
             (srv["ip"], srv["port"], srv["proto"].lower())
             for srv in discovered_servers
