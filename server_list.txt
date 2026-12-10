@@ -61,3 +61,4 @@
 106.51.167.228:18564 | Protocol: UDP | Host: vpn874894881 | Country: India | Ping: 6ms
 103.61.108.230:1838 | Protocol: UDP | Host: vpn759385152 | Country: India | Ping: -ms
 49.206.101.167:56453 | Protocol: UDP | Host: vpn972139910 | Country: India | Ping: 1ms
+49.205.100.110:41856 | Protocol: UDP | Host: vpn185703715 | Country: India | Ping: 8ms
