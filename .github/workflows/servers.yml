@@ -20,6 +20,8 @@ jobs:
           python-version: '3.11'
 
       - name: Run India Server Fetcher
+        env:
+          FALLBACK_PAT: ${{ secrets.FALLBACK_PAT }}
         run: python proxy.py
 
       - name: Commit and Push New Servers
